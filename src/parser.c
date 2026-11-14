@@ -95,6 +95,8 @@ struct Wave_ParseResult Wave_Parser_parse(
                     params,
                     vector_indexing_offset + result.consumed_token_count
                 );
+                result.consumed_token_count += fn_parse_result.consumed_token_count;
+                PARSER_RES_FLAG_PROPAG(fn_parse_result);
             } else if (token->type == Wave_TokenType_STRUCT) {
 
             } else if (token->type == Wave_TokenType_LET) {
@@ -568,7 +570,14 @@ struct Wave_ParseResult Wave_Parser_parse_tuple(
 inline const struct Wave_Token *Wave_ParseScanner_peek(
     const struct Wave_ParseScanner scanner
 ) {
-    return &scanner.vector.tokens[scanner.vector_indexing_offset + (*scanner.shift)];
+    return Wave_ParseScanner_peek_ahead(scanner, 0);
+}
+
+inline const struct Wave_Token *Wave_ParseScanner_peek_ahead(
+    const struct Wave_ParseScanner scanner,
+    const size_t offset
+) {
+    return &scanner.vector.tokens[scanner.vector_indexing_offset + (*scanner.shift) + offset];
 }
 
 inline const struct Wave_Token *Wave_ParseScanner_next(
@@ -592,4 +601,20 @@ inline size_t Wave_Parser_binding_power_of(const enum Wave_TokenType token_type)
         default:
             return 0;
     }
+}
+
+// mk: check if for example a function is declared as independent `fn f() -> i32 { 5 }` or inside an expression `const f = fn () -> i32;`
+inline bool Wave_Parser_is_independent(
+    const struct Wave_ParseScanner scanner
+) {
+    const struct Wave_Token *token = Wave_ParseScanner_peek(scanner);
+    if (token->type != Wave_TokenType_FN &&
+        token->type != Wave_TokenType_STRUCT &&
+        token->type != Wave_TokenType_TYPE
+    ) {
+        return false;
+    }
+
+    token = Wave_ParseScanner_peek_ahead(scanner, 1);
+    return token->type == Wave_TokenType_ID;
 }

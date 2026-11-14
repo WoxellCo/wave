@@ -92,10 +92,17 @@ const struct Wave_Token *Wave_ParseScanner_peek(
     const struct Wave_ParseScanner scanner
 );
 
+const struct Wave_Token *Wave_ParseScanner_peek_ahead(
+    const struct Wave_ParseScanner scanner,
+    const size_t offset
+);
+
 const struct Wave_Token *Wave_ParseScanner_next(
     const struct Wave_ParseScanner scanner
 );
 
 size_t Wave_Parser_binding_power_of(const enum Wave_TokenType token_type);
+
+bool Wave_Parser_is_independent(const struct Wave_ParseScanner scanner);
 
 #endif
