@@ -15,6 +15,8 @@
 #include <wave/xml.h>
 #include <stdlib.h>
 
+#include <wave/int_target.h>
+
 void Wave_Xml_TagType_delete(struct Wave_Context *const context, struct Wave_Xml_TagType* const tag_type) {
 	if (tag_type == NULL)
 		return;
@@ -56,7 +58,7 @@ static struct Wave_Xml_LexResult Wave_Xml_Prop_lex_key(
 	//struct Wave_Context *const context,
 	struct Wave_String *wave_restrict const output,
 	struct Wave_CharLocation *wave_restrict const loc,
-	const char *restrict const source,
+	const char *wave_restrict const source,
 	const size_t offset,
 	#ifndef _MSC_VER
 	const Wave_Lexer_DelimiterPredicate delimiter_predicates[static wave_restrict const 1]
@@ -113,7 +115,7 @@ static struct Wave_Xml_LexResult Wave_Xml_Text_lex_esc(
 	if (source[offset] != '&') {
 		result.error.type = Wave_LogSignalType_UnexpectedCharacter;
 		result.error.info_type = Wave_LogSignalInfoType_ExpectedSequence;
-		strcpy(result.error.info.expected_sequence, "&");
+		strncpy(result.error.info.expected_sequence, "&", 2);
 		return result;
 	}
 	

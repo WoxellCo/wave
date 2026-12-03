@@ -7,64 +7,10 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <wave/parser.h>
+#include <wave/parser_expr.h>
 
-#define PARSER_LOG(log_type, signal_type, message_string) \
-    if (!Wave_LogVector_push( \
-        params.context, \
-        params.messages, \
-        &(struct Wave_Log){ \
-            .type = (log_type), \
-            .signal.type = (signal_type), \
-            .message = (message_string) \
-        } \
-    )) { \
-        result.flags |= Wave_Parser_LOG_ERROR; \
-    }
-
-#define SUBPARSER_PUSH_OR_CRITICAL(onode, branch_node, or_else_message) \
-    if (!Wave_Ast_push_branch( \
-        params.context, \
-        (onode), \
-        (branch_node)\
-    )) { \
-        result.flags |= Wave_Parser_CRITICAL_ERROR; \
-        PARSER_LOG( \
-            Wave_LogType_Error, \
-            Wave_LogSignalType_InvalidAllocation, \
-            Wave_String_from(params.context, (or_else_message)) \
-        ); \
-        return result; \
-    }
-
-#define PARSER_PUSH_OR_CRITICAL(branch_node, or_else_message) \
-    SUBPARSER_PUSH_OR_CRITICAL(&result.node, (branch_node), (or_else_message))
-
-#define PARSER_INIT \
-    struct Wave_ParseResult result = Wave_ParseResult_null; \
-    const struct Wave_ParseScanner scanner = { \
-        .context = params.context, \
-        .vector = params.vector, \
-        .vector_indexing_offset = vector_indexing_offset, \
-        .shift = &result.consumed_token_count \
-    };
-
-#define SUBPARSER_INIT \
-    struct Wave_SubparseResult result = Wave_SubparseResult_null; \
-    const struct Wave_ParseScanner scanner = { \
-        .context = params.context, \
-        .vector = params.vector, \
-        .vector_indexing_offset = vector_indexing_offset, \
-        .shift = &result.consumed_token_count \
-    };
-
-#define PARSER_RES_FLAG_PROPAG(parse_result) \
-    result.flags |= (parse_result).flags; \
-    if (result.flags & Wave_Parser_CRITICAL_ERROR) { \
-        return result; \
-    } \
-    if (result.flags & Wave_Parser_INTERRUPT) { \
-        return result; \
-    }
+#include <wave/int_target.h>
+#include <wave/macros/parser.h>
 
 struct Wave_ParseResult Wave_Parser_parse(
     const struct Wave_ParseParams params,
@@ -123,98 +69,7 @@ struct Wave_ParseResult Wave_Parser_parse_expr(
     const size_t vector_indexing_offset,
     const uint8_t flags
 ) {
-    struct Wave_ParseResult result = Wave_ParseResult_null;
-    const struct Wave_ParseScanner scanner = {
-        .context = params.context,
-        .vector = params.vector,
-        .vector_indexing_offset = vector_indexing_offset,
-        .shift = &result.consumed_token_count
-    };
-    //size_t *const i = scanner.shift;
-
-    while (true) {
-        const struct Wave_Token *const token = Wave_ParseScanner_next(scanner);
-
-        if (token->type == Wave_TokenType_EQ && (flags & Wave_Parser_STOP_EXPR_AT_EQ)) {
-            result.consumed_token_count--;
-            break;
-        }
-
-        // mk: handle every single token that can be in an expression
-        if (token->category == Wave_TokenCat_Operator) { // mk: operators
-
-        } else if (token->type == Wave_TokenType_LIT_NUM) { // mk: numbers
-
-        } else if (token->type == Wave_TokenType_ID) { // mk: variable or function call
-
-        } else if (token->type == Wave_TokenType_LIT_STR) { // mk: variable or function call
-
-        } else if (token->type == Wave_TokenType_LIT_FSTR) { // mk: variable or function call
-
-        } else if (token->category == Wave_TokenCat_Keyword) {
-            if (token->type == Wave_TokenType_AS) { // mk: `let a = 2 as f64;`
-
-            } else if (token->type == Wave_TokenType_TYPEOF) { // mk: `let d: type = i32 | typeof(a)`
-
-            } else if (token->type == Wave_TokenType_FN) { // mk: `let f: fn (i32) = fn (x: i32) { x + 5 };`
-                
-            } else if (token->type == Wave_TokenType_STRUCT) { // mk: `let t: type = i32 | struct { x: i32 };`
-                
-            } else if (token->type == Wave_TokenType_IF) { // mk: `let x = 2 + if true { 2 } else { 0 };`
-                
-            } else if (token->type == Wave_TokenType_MATCH) {
-                
-            } else if (token->type == Wave_TokenType_FOR) {
-                
-            } else if (token->type == Wave_TokenType_SELF) { // mk: `self.x = 2 + self.y;`
-                
-            } else if (
-                token->type == Wave_TokenType_BOOL_FALSE ||
-                token->type == Wave_TokenType_BOOL_TRUE
-            ) {
-                
-            } else switch (token->type) { // mk: handle all types in expr
-                case Wave_TokenType_TY_BOOL:
-                case Wave_TokenType_TY_I8:
-                case Wave_TokenType_TY_I16:
-                case Wave_TokenType_TY_I32:
-                case Wave_TokenType_TY_I64:
-                //case Wave_TokenType_TY_I128:
-                case Wave_TokenType_TY_U8:
-                case Wave_TokenType_TY_U16:
-                case Wave_TokenType_TY_U32:
-                case Wave_TokenType_TY_U64:
-                //case Wave_TokenType_TY_U128:
-                case Wave_TokenType_TY_F32:
-                case Wave_TokenType_TY_F64:
-                case Wave_TokenType_TY_V0:
-                case Wave_TokenType_TY_STRING:
-                case Wave_TokenType_TYPE:
-                    break;
-                default:
-                    // mk: error
-                    break;
-            }
-        } else {
-            // mk: error
-        }
-
-
-        const struct Wave_Token *const next = Wave_ParseScanner_peek(scanner);
-
-        if (next->type == Wave_TokenType_EOF    ||
-            next->type == Wave_TokenType_EOX    ||
-            next->type == Wave_TokenType_COMMA  ||
-            next->type == Wave_TokenType_RPAREN ||
-            next->type == Wave_TokenType_RBRACK ||
-            next->type == Wave_TokenType_RBRACE ||
-            next->type == Wave_TokenType_SEMICOLON
-        ) { // mk: mark the end of the expression
-            break;
-        }
-    }
-
-    return result;
+    return Wave_ParserExpr_parse(params, vector_indexing_offset, flags, 0, Wave_TokenType_NONE);
 }
 
 struct Wave_ParseResult Wave_Parser_parse_fn(
@@ -536,7 +391,7 @@ struct Wave_ParseResult Wave_Parser_parse_tuple(
                                : opening->type == Wave_TokenType_LBRACK ? ']'
                                :                                          '}';
             char msg[64];
-            sprintf(msg, "unmatched closing token for tuple, did you mean `%c`?", expected_char);
+            snprintf(msg, 64, "unmatched closing token for tuple, did you mean `%c`?", expected_char);
             PARSER_LOG(
                 Wave_LogType_Error,
                 Wave_LogSignalType_UnexpectedToken,
@@ -586,21 +441,6 @@ inline const struct Wave_Token *Wave_ParseScanner_next(
     const struct Wave_Token *const token = &scanner.vector.tokens[scanner.vector_indexing_offset + (*scanner.shift)];
     (*scanner.shift)++;
     return token;
-}
-
-inline size_t Wave_Parser_binding_power_of(const enum Wave_TokenType token_type) {
-    switch (token_type) {
-        case Wave_TokenType_AWA:
-            return 9000;
-        case Wave_TokenType_MUL:
-        case Wave_TokenType_DIV:
-            return 120;
-        case Wave_TokenType_ADD:
-        case Wave_TokenType_MIN:
-            return 110;
-        default:
-            return 0;
-    }
 }
 
 // mk: check if for example a function is declared as independent `fn f() -> i32 { 5 }` or inside an expression `const f = fn () -> i32;`

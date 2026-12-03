@@ -10,6 +10,7 @@
 #include <wave/char_location.h>
 
 enum Wave_TokenType {
+    Wave_TokenType_NONE,        // <none>
     Wave_TokenType_ID,          // identifier
     Wave_TokenType_LET,         // `let`
     Wave_TokenType_CONST,       // `const`

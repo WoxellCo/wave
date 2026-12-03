@@ -13,6 +13,7 @@ enum Wave_AstNodeMetaType {
     Wave_AstNodeMetaType_None,
     Wave_AstNodeMetaType_Fn,
     Wave_AstNodeMetaType_Interrupt,
+    Wave_AstNodeMetaType_Operator,
 };
 
 struct Wave_AstNode {
@@ -21,11 +22,16 @@ struct Wave_AstNode {
     size_t capacity;
     size_t token_index; // mk: index in the token vector (starting point)
     size_t total_consumed_token_count;
+    // mk: for expressions `token_index` is *not* the starting point, it's the operator, the `count` represents if the operator is unary, binary, ..., n-nary. ranges will have additional metadata to handle `2..` or `..2`
     union {
         int none;
         struct Wave_AstNodeMeta_Fn fn;
+        struct Wave_AstNodeMeta_Interrupt interrupt;
+        struct Wave_AstNodeMeta_Decl decl;
+        struct Wave_AstNodeMeta_Operator op;
     } meta;
     enum Wave_AstNodeMetaType meta_type;
+    // mk: kinda similar to an `Option<EnumStruct>` in rust
 };
 
 #define Wave_AstNode_null (struct Wave_AstNode){ NULL, 0, 0, 0, 0, {0}, 0 }

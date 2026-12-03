@@ -26,10 +26,25 @@ struct Wave_AstNodeMeta_Interrupt {
     uint8_t flags;
 };
 
-#define Wave_AstNodeMeta_Decl_IS_TYPED          (1u << 0)
-#define Wave_AstNodeMeta_Decl_HAS_VALUE         (1u << 1)
+// mk: declarations
+#define Wave_AstNodeMeta_Decl_IS_TYPED          (1u << 0) // mk: `let x: i32;` | `let <id>: <expr>;`
+#define Wave_AstNodeMeta_Decl_HAS_VALUE         (1u << 1) // mk: `let x = 77;` | `let <id> = <expr>;`
+
+// the very first token (`let`, `const`) will determine if the variable is local-scoped and `const`
 
 struct Wave_AstNodeMeta_Decl {
+    uint8_t flags;
+};
+
+// mk: operator
+#define Wave_AstNodeMeta_Operator_PRE           (1u << 0) // mk: `..2`
+#define Wave_AstNodeMeta_Operator_POST          (1u << 1) // mk: `2..`
+// mk: if it's a binary operator, both flags are set `2..2` (both pre and post)
+// evil mk: what about this abomination `..2..`
+// mk: no.
+// evil mk: why are you talking to yourself
+
+struct Wave_AstNodeMeta_Operator {
     uint8_t flags;
 };
 
